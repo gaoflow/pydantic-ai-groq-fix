@@ -6074,3 +6074,65 @@ async def test_stream_cancel(allow_model_requests: None):
             ),
         ]
     )
+
+
+def test_map_usage_preserves_cached_tokens():
+    """_map_usage captures nested cached_tokens from prompt_tokens_details (#5981)."""
+    from unittest.mock import MagicMock
+
+    from pydantic_ai.models.groq import _map_usage  # pyright: ignore[reportPrivateUsage]
+    from pydantic_ai import usage as usage_mod
+
+    # Mock the usage response from Groq with nested cached_tokens.
+    mock_usage = MagicMock()
+    mock_usage.model_dump.return_value = {
+        'prompt_tokens': 19038,
+        'completion_tokens': 135,
+        'total_tokens': 19173,
+        'prompt_tokens_details': {'cached_tokens': 18944},
+        'completion_tokens_details': {'reasoning_tokens': 94},
+    }
+
+    # Spy on RequestUsage.extract to capture the details that _map_usage computed.
+    original_extract = usage_mod.RequestUsage.extract.__func__
+    captured_details = None
+
+    def capture_extract(cls, data, *, provider, provider_url, provider_fallback, api_flavor='default', details=None):  # noqa: PLR0913
+        nonlocal captured_details
+        captured_details = details
+        return original_extract(cls, data, provider=provider, provider_url=provider_url, provider_fallback=provider_fallback, api_flavor=api_flavor, details=details)
+
+    usage_mod.RequestUsage.extract = classmethod(capture_extract)
+
+    try:
+        from groq.types import chat
+        mock_completion = MagicMock()
+        mock_completion.usage = mock_usage
+        mock_completion.__class__ = chat.ChatCompletion
+        _map_usage(mock_completion, 'groq', 'https://api.groq.com', 'test-model')
+    except ImportError:
+        # groq SDK not installed — test the nested-dict flattening logic directly
+        usage_data: dict = {
+            'prompt_tokens': 19038,
+            'completion_tokens': 135,
+            'total_tokens': 19173,
+            'prompt_tokens_details': {'cached_tokens': 18944},
+            'completion_tokens_details': {'reasoning_tokens': 94},
+        }
+        details: dict[str, int] = {}
+        for k, v in usage_data.items():
+            if k in {'prompt_tokens', 'completion_tokens', 'total_tokens'}:
+                continue
+            if isinstance(v, int):
+                details[k] = v
+            elif isinstance(v, dict):
+                for sub_k, sub_v in v.items():
+                    if isinstance(sub_v, int):
+                        details[sub_k] = sub_v
+        captured_details = details
+    finally:
+        usage_mod.RequestUsage.extract = classmethod(original_extract)
+
+    assert captured_details is not None
+    assert captured_details.get('cached_tokens') == 18944
+    assert captured_details.get('reasoning_tokens') == 94

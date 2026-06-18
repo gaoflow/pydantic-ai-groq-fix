@@ -779,12 +779,16 @@ def _map_usage(
         return usage.RequestUsage()
 
     usage_data = response_usage.model_dump(exclude_none=True)
-    details = {
-        k: v
-        for k, v in usage_data.items()
-        if k not in {'prompt_tokens', 'completion_tokens', 'total_tokens'}
-        if isinstance(v, int)
-    }
+    details: dict[str, int] = {}
+    for k, v in usage_data.items():
+        if k in {'prompt_tokens', 'completion_tokens', 'total_tokens'}:
+            continue
+        if isinstance(v, int):
+            details[k] = v
+        elif isinstance(v, dict):
+            for sub_k, sub_v in v.items():
+                if isinstance(sub_v, int):
+                    details[sub_k] = sub_v
 
     return usage.RequestUsage.extract(
         dict(model=model, usage=usage_data),
