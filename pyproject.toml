@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling", "uv-dynamic-versioning>=0.7.0"]
+requires = ["hatchling", "uv-dynamic-versioning>=0.14.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
@@ -121,32 +121,32 @@ constraint-dependencies = [
 
 [dependency-groups]
 dev = [
-    "anyio>=4.5.0",
+    "anyio>=4.14.2",
     "asgi-lifespan>=2.1.0",
     "devtools>=0.12.2",
-    "coverage[toml]>=7.10.7",
+    "coverage[toml]>=7.15.2",
     "dirty-equals>=0.9.0",
     "duckduckgo-search>=7.0.0",
-    "pydocket>=0.20.2",
-    "exa-py>=2.0.0",
-    "tavily-python>=0.5.0",
-    "markdownify>=1.2",
-    "inline-snapshot>=0.32.5",
-    "pytest>=9.0.3",
+    "pydocket>=0.23.1",
+    "exa-py>=2.16.0",
+    "tavily-python>=0.7.26",
+    "markdownify>=1.2.3",
+    "inline-snapshot>=0.35.2",
+    "pytest>=9.1.1",
     "pytest-examples>=0.0.18",
     "pytest-mock>=3.14.0",
     "pytest-pretty>=1.3.0",
     "pytest-recording>=0.13.2",
-    "diff-cover>=9.2.0",
-    "boto3-stubs[bedrock-runtime]>=1.42.63",
+    "diff-cover>=10.4.1",
+    "boto3-stubs[bedrock-runtime]>=1.43.56",
     "strict-no-cover @ git+https://github.com/pydantic/strict-no-cover.git@7fc59da2c4dff919db2095a0f0e47101b657131d",
     "pytest-xdist>=3.6.1",
     # Needed for PyCharm users
-    "pip>=26.1",
-    "genai-prices>=0.0.62",
+    "pip>=26.1.2",
+    "genai-prices>=0.0.72",
     "brotli>=1.2.0",
 ]
-lint = ["mypy>=1.11.2", "pyright>=1.1.408", "ruff>=0.14.14"]
+lint = ["mypy>=2.3.0", "pyright>=1.1.411", "ruff>=0.16.0"]
 docs = [
     "pydantic-ai[a2a]",
     "black>=24.10.0",
@@ -154,12 +154,12 @@ docs = [
     "mkdocs-glightbox>=0.4.0",
     "mkdocs-llmstxt>=0.2.0",
     "mkdocs-redirects>=1.2.2",
-    "mkdocs-material[imaging]>=9.7.0",
-    "mkdocstrings-python>=2.0.0",
+    "mkdocs-material[imaging]>=9.7.7",
+    "mkdocstrings-python>=2.0.5",
     "griffe-warnings-deprecated>=1.1.0",
     "pydantic-docs",
 ]
-docs-upload = ["algoliasearch>=4.12.0", "pydantic>=2.10.1"]
+docs-upload = ["algoliasearch>=4.44.4", "pydantic>=2.10.1"]
 
 [tool.hatch.build.targets.wheel]
 bypass-selection = true
